@@ -133,6 +133,9 @@ hl.config({
         repeat_rate  = 50, -- autostart.sh ran `xset r rate 300 50`
         follow_mouse = 1,
     },
+    -- never move the pointer, like dwm. Focusing flameshot's window on the
+    -- leftmost monitor warped it there.
+    cursor = { no_warps = true },
 })
 
 ---------------------
