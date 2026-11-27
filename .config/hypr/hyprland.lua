@@ -280,7 +280,8 @@ for i, match in ipairs(floating) do
 end
 
 -- flameshot spans all monitors in one window, which must sit at 0,0 of the
--- leftmost monitor. Re-pinned whenever the monitor layout changes.
+-- leftmost monitor. Re-pinned whenever the monitor layout changes, the named
+-- rule is updated in place.
 local function flameshotrule()
     local left
     for _, m in ipairs(hl.get_monitors()) do
