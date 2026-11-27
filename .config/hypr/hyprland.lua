@@ -34,8 +34,8 @@ end
 
 hl.config({
     general = {
-        gaps_in     = 5,
-        gaps_out    = 5,
+        gaps_in     = 2, -- per window side, so 4px between windows
+        gaps_out    = 4,
         border_size = 2,
         col = {
             active_border   = "rgb(cc6666)",
@@ -110,11 +110,12 @@ hl.config({
     },
 })
 
-local gaps = 5
+-- gaps_in applies to both neighbours, half of it gives even gaps
+local gaps = 4
 local function setgaps(d)
     return function()
         gaps = d == 0 and 0 or math.max(0, gaps + d)
-        hl.config({ general = { gaps_in = gaps, gaps_out = gaps } })
+        hl.config({ general = { gaps_in = gaps // 2, gaps_out = gaps } })
     end
 end
 
@@ -175,8 +176,8 @@ hl.bind(key(mod, "C"),      hl.dsp.window.center())
 hl.bind(key(dmod, "Space"), hl.dsp.window.float({ action = "toggle" }))
 
 -- gaps
-hl.bind(key(mod, "minus"), setgaps(-1))
-hl.bind(key(mod, "plus"),  setgaps(1))
+hl.bind(key(mod, "minus"), setgaps(-2))
+hl.bind(key(mod, "plus"),  setgaps(2))
 hl.bind(key(dmod, "plus"), setgaps(0))
 
 -- monitors
