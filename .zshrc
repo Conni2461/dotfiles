@@ -4,6 +4,9 @@ setopt PROMPT_SUBST
 
 PS1='%B%{$fg[red]%}[%{$fg[yellow]%}%n%{$fg[green]%}@%{$fg[blue]%}%M %{$fg[magenta]%}%c%{$fg[red]%}]%{$reset_color%}$(git_super_status)%B$%b '
 
+NPM_PACKAGES="$HOME/.npm-packages"
+export PATH=$PATH:$HOME/bin:$NPM_PACKAGES/bin
+
 # History Settings
 # Use same history file for zsh and bash
 HISTSIZE=10000000
@@ -21,10 +24,25 @@ compinit
 
 # Fix ssh for some terminals
 export TERM=xterm-256color
+export XDG_CONFIG_HOME=/home/simon/.config
+export LESS=-R
+export LESS_TERMCAP_mb="$(printf '%b' '[1;31m')"
+export LESS_TERMCAP_md="$(printf '%b' '[1;36m')"
+export LESS_TERMCAP_me="$(printf '%b' '[0m')"
+export LESS_TERMCAP_so="$(printf '%b' '[01;44;33m')"
+export LESS_TERMCAP_se="$(printf '%b' '[0m')"
+export LESS_TERMCAP_us="$(printf '%b' '[1;32m')"
+export LESS_TERMCAP_ue="$(printf '%b' '[0m')"
+export EDITOR='nvim'
+export MC_DISABLE_PAGER="true"
+export VISUAL='nvim'
+export BROWSER='firefox'
+export READER='zathura'
 
-# Load aliases and shortcuts if existent.
-[ -f "$HOME/.config/aliasrc" ] && source "$HOME/.config/aliasrc"
-[ -f "$HOME/.config/functionrc" ] && source "$HOME/.config/functionrc"
+export RCLONE_MAX_DELETE=0
+export RCLONE_INTERACTIVE=true
+
+export OPENCODE_CONFIG="$HOME/repos/private/aidots/mcp/mcp.json"
 
 # Load grc aliases
 [ -f "/etc/grc.zsh" ] && source /etc/grc.zsh
@@ -114,3 +132,6 @@ fi
 function jwt-decode() {
   jq -R 'split(".") |.[0:2] | map(gsub("-"; "+") | gsub("_"; "/") | gsub("%3D"; "=") | @base64d) | map(fromjson)' <<< $1
 }
+
+# Added by Paseo
+export PATH="$HOME/.local/bin:$PATH"
