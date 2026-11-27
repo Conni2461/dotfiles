@@ -238,7 +238,7 @@ hl.bind(key(dmod, "E"),      sh(confirm("Are you sure you want to exit hyprland?
 hl.bind(key(dmod, "X"),      sh(confirm("Are you sure you want to shutdown?", "shutdown -h now")))
 hl.bind(key(dmod, "Y"),      sh(confirm("Are you sure you want to suspend?", "systemctl suspend-then-hibernate")))
 hl.bind(key(dmod, "Escape"), sh(confirm("Are you sure you want to reboot?", "reboot")))
-hl.bind(key(mod, "Y"),       hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(key(mod, "Y"),       hl.dsp.exec_cmd("screenlock")) -- slock, from hyprland.nix
 hl.bind(key(mod, "R"),       hl.dsp.dpms({ action = "on" })) -- wakedisplays
 
 -- media
@@ -305,5 +305,6 @@ end
 flameshotrule()
 hl.on("monitor.added", flameshotrule)
 hl.on("monitor.removed", flameshotrule)
+hl.on("monitor.layout_changed", flameshotrule) -- kanshi moved monitors
 
 hl.window_rule({ name = "nextcloud", match = { class = "^com.nextcloud.desktopclient.nextcloud$" }, float = true, workspace = "9 silent" })
