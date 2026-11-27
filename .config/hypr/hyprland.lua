@@ -1,0 +1,304 @@
+-- Hyprland 0.55 config, ported from my dwm setup (github.com/conni2461/dwm).
+-- Session runs under uwsm, so programs are started with `uwsm app --`.
+-- Daemons (waybar, hypridle, dunst, cliphist, polkit agent, kanshi) are
+-- systemd user services from the NixOS config, not started here.
+
+------------------
+---- MONITORS ----
+------------------
+
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+
+-----------------
+---- PROGRAMS ----
+-----------------
+
+local terminal = "foot"
+-- floating terminal, like `st -c floatw` in dwm
+local function floatterm(cmd)
+    return "foot --app-id=floatw " .. cmd
+end
+
+-- dmenu look-alike, colors from dwm's config.h
+local menuopts = "-i -f 'monospace 10' -N 1d1f21 -n c5c8c6 -M cc6666 -m 1d1f21 -S cc6666 -s 1d1f21"
+
+-- ask before running cmd, replaces the rdq script
+local function confirm(prompt, cmd)
+    -- `test`, not `[`: Hyprland reads a leading [...] as exec rules
+    return string.format("test \"$(printf 'No\\nYes' | wmenu %s -p '%s')\" = Yes && %s", menuopts, prompt, cmd)
+end
+
+-----------------------
+---- LOOK AND FEEL ----
+-----------------------
+
+hl.config({
+    general = {
+        gaps_in     = 5,
+        gaps_out    = 5,
+        border_size = 2,
+        col = {
+            active_border   = "rgb(cc6666)",
+            inactive_border = "rgb(1d1f21)",
+        },
+        layout = "master",
+    },
+
+    decoration = {
+        rounding = 0,
+        shadow   = { enabled = false },
+        blur     = { enabled = false },
+    },
+
+    animations = { enabled = true },
+
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        background_color        = 0xff1d1f21,
+    },
+})
+
+-- no gaps or border for a lone tiled window (dwm: singlegap = 0, noborder)
+hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+hl.window_rule({
+    name  = "no-border-single",
+    match = { float = false, workspace = "w[tv1]" },
+    border_size = 0,
+})
+hl.window_rule({
+    name  = "no-border-fullscreen",
+    match = { float = false, workspace = "f[1]" },
+    border_size = 0,
+})
+
+----------------------
+---- ANIMATIONS ----
+----------------------
+
+hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1},   {0.32, 1} } })
+hl.curve("linear",       { type = "bezier", points = { {0, 0},      {1, 1}    } })
+hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5},  {0.75, 1} } })
+hl.curve("quick",        { type = "bezier", points = { {0.15, 0},   {0.1, 1}  } })
+hl.curve("easy",         { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+
+hl.animation({ leaf = "global",        enabled = true, speed = 10,   bezier = "default" })
+hl.animation({ leaf = "border",        enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+hl.animation({ leaf = "windows",       enabled = true, speed = 4.79, spring = "easy" })
+hl.animation({ leaf = "windowsIn",     enabled = true, speed = 4.1,  spring = "easy",         style = "popin 87%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.49, bezier = "linear",       style = "popin 87%" })
+hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.73, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.46, bezier = "almostLinear" })
+hl.animation({ leaf = "fade",          enabled = true, speed = 3.03, bezier = "quick" })
+hl.animation({ leaf = "layers",        enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,    bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5,  bezier = "linear",       style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1.79, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 1.94, bezier = "almostLinear", style = "slide" })
+hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "quick" })
+
+----------------
+---- LAYOUT ----
+----------------
+
+hl.config({
+    master = {
+        mfact      = 0.55,
+        new_status = "slave", -- attachaside
+    },
+})
+
+local gaps = 5
+local function setgaps(d)
+    return function()
+        gaps = d == 0 and 0 or math.max(0, gaps + d)
+        hl.config({ general = { gaps_in = gaps, gaps_out = gaps } })
+    end
+end
+
+---------------
+---- INPUT ----
+---------------
+
+hl.config({
+    input = {
+        kb_layout    = "de",
+        kb_variant   = "nodeadkeys",
+        kb_model     = "pc105",
+        kb_options   = "caps:escape",
+        repeat_delay = 300,
+        repeat_rate  = 50, -- autostart.sh ran `xset r rate 300 50`
+        follow_mouse = 1,
+    },
+})
+
+---------------------
+---- KEYBINDINGS ----
+---------------------
+
+local mod  = "SUPER"
+local dmod = "SUPER + SHIFT"
+local function key(mods, k) return mods .. " + " .. k end
+local function exec(cmd) return hl.dsp.exec_cmd("uwsm app -- " .. cmd) end
+local sh = hl.dsp.exec_cmd -- runs through /bin/sh, for pipelines
+
+hl.bind(key(mod, "D"),      exec("wmenu-run " .. menuopts))
+hl.bind(key(mod, "Return"), exec(terminal))
+hl.bind(key(mod, "B"),      hl.dsp.exec_cmd("pkill -SIGUSR1 waybar")) -- togglebar
+
+-- stack
+hl.bind(key(dmod, "J"),     hl.dsp.layout("rollnext")) -- rotatestack
+hl.bind(key(dmod, "K"),     hl.dsp.layout("rollprev"))
+hl.bind(key(dmod, "Down"),  hl.dsp.layout("rollnext"))
+hl.bind(key(dmod, "Up"),    hl.dsp.layout("rollprev"))
+hl.bind(key(mod, "J"),      hl.dsp.window.cycle_next({ next = true }))
+hl.bind(key(mod, "K"),      hl.dsp.window.cycle_next({ next = false }))
+hl.bind(key(mod, "Down"),   hl.dsp.window.cycle_next({ next = true }))
+hl.bind(key(mod, "Up"),     hl.dsp.window.cycle_next({ next = false }))
+hl.bind(key(mod, "I"),      hl.dsp.layout("addmaster"))
+hl.bind(key(mod, "O"),      hl.dsp.layout("removemaster"))
+hl.bind(key(mod, "H"),      hl.dsp.layout("mfact -0.05"))
+hl.bind(key(mod, "L"),      hl.dsp.layout("mfact +0.05"))
+hl.bind(key(mod, "Left"),   hl.dsp.layout("mfact -0.05"))
+hl.bind(key(mod, "Right"),  hl.dsp.layout("mfact +0.05"))
+hl.bind(key(dmod, "Return"), hl.dsp.layout("swapwithmaster")) -- zoom
+
+-- windows
+hl.bind(key(mod, "Tab"),    hl.dsp.focus({ workspace = "previous" }))
+hl.bind(key(dmod, "Q"),     hl.dsp.window.close())
+hl.bind(key(mod, "F"),      hl.dsp.window.fullscreen())
+-- fakefullscreen: the client thinks it is fullscreen, the window stays tiled
+hl.bind(key(dmod, "F"),     hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+hl.bind(key(mod, "C"),      hl.dsp.window.center())
+hl.bind(key(dmod, "Space"), hl.dsp.window.float({ action = "toggle" }))
+
+-- gaps
+hl.bind(key(mod, "minus"), setgaps(-1))
+hl.bind(key(mod, "plus"),  setgaps(1))
+hl.bind(key(dmod, "plus"), setgaps(0))
+
+-- monitors
+hl.bind(key(mod, "comma"),   hl.dsp.focus({ monitor = "-1" }))
+hl.bind(key(mod, "period"),  hl.dsp.focus({ monitor = "+1" }))
+hl.bind(key(dmod, "comma"),  hl.dsp.window.move({ monitor = "-1" }))
+hl.bind(key(dmod, "period"), hl.dsp.window.move({ monitor = "+1" }))
+
+-- tags: 9 per monitor like dwm. Monitor n owns workspaces n*10+1 .. n*10+9,
+-- waybar shows them as 1-9. dwm's toggleview/toggletag have no equivalent.
+local function tag(m, i)
+    return tostring(m.id * 10 + i)
+end
+
+-- pin each monitor's tags to it, again when monitors are plugged in or out.
+-- Only add a rule when the owner changed, rules can't be removed.
+local pinned = {} -- workspace -> monitor name
+local function tagrules()
+    local active, moved = hl.get_active_monitor(), false
+    for _, m in ipairs(hl.get_monitors()) do
+        for i = 1, 9 do
+            local ws = tag(m, i)
+            if pinned[ws] ~= m.name then
+                pinned[ws] = m.name
+                hl.workspace_rule({ workspace = ws, monitor = m.name, persistent = true, default = i == 1 })
+            end
+        end
+        -- a new monitor already got the first free workspace (e.g. 10) before
+        -- this ran, show its tag 1 instead. The stray one closes once empty.
+        local id = m.active_workspace and m.active_workspace.id or 0
+        if id < m.id * 10 + 1 or id > m.id * 10 + 9 then
+            hl.dispatch(hl.dsp.focus({ workspace = tag(m, 1) }))
+            moved = true
+        end
+    end
+    if moved and active then
+        hl.dispatch(hl.dsp.focus({ monitor = active.name }))
+    end
+end
+tagrules()
+hl.on("monitor.added", tagrules)
+hl.on("monitor.removed", tagrules)
+
+for i = 1, 9 do
+    hl.bind(key(mod, tostring(i)), function()
+        hl.dispatch(hl.dsp.focus({ workspace = tag(hl.get_active_monitor(), i), on_current_monitor = true }))
+    end)
+    hl.bind(key(dmod, tostring(i)), function()
+        hl.dispatch(hl.dsp.window.move({ workspace = tag(hl.get_active_monitor(), i), follow = false }))
+    end)
+end
+
+-- session
+hl.bind(key(dmod, "E"),      sh(confirm("Are you sure you want to exit hyprland?", "uwsm stop")))
+hl.bind(key(dmod, "X"),      sh(confirm("Are you sure you want to shutdown?", "shutdown -h now")))
+hl.bind(key(dmod, "Y"),      sh(confirm("Are you sure you want to suspend?", "systemctl suspend-then-hibernate")))
+hl.bind(key(dmod, "Escape"), sh(confirm("Are you sure you want to reboot?", "reboot")))
+hl.bind(key(mod, "Y"),       hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(key(mod, "R"),       hl.dsp.dpms({ action = "on" })) -- wakedisplays
+
+-- media
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pactl -- set-sink-volume @DEFAULT_SINK@ +5%"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pactl -- set-sink-volume @DEFAULT_SINK@ -5%"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("pactl -- set-sink-mute @DEFAULT_SINK@ toggle"), { locked = true })
+for _, k in ipairs({ "XF86AudioPlay", "XF86AudioPause", "XF86AudioStop" }) do
+    hl.bind(k, hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+end
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"),     { locked = true })
+
+-- programs
+hl.bind(key(mod, "V"),       sh("cliphist list | wmenu -l 20 " .. menuopts .. " | cliphist decode | wl-copy"))
+hl.bind(key(mod, "N"),       exec(floatterm("newsboat")))
+hl.bind(key(mod, "M"),       exec(floatterm("neomutt")))
+hl.bind(key(dmod, "M"),      exec(floatterm("pulsemixer")))
+hl.bind(key(mod, "G"),       exec(floatterm("R -q --save")))
+hl.bind(key(mod, "Print"),   exec("flameshot gui"))
+hl.bind(key(dmod, "acute"),  sh("grep -v '#' ~/bin/shared/unicode | wmenu -l 20 " .. menuopts
+    .. " | awk '{print $1}' | tr -d '\\n' | wl-copy && notify-send \"$(wl-paste) copied to clipboard.\""))
+
+-- mouse
+hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(),   { mouse = true })
+hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
+hl.bind(key(mod, "mouse:274"), hl.dsp.window.float({ action = "toggle" }))
+
+-----------------------
+---- WINDOW RULES ----
+-----------------------
+
+-- floating and centered at 1280x720, like dwm's rules[]
+local floating = {
+    { class = "^floatw$" },
+    { class = "^nwg-look$" },
+    { class = "^steam$",   title = "^Steam - News" },
+    { class = "^steam$",   title = "^Friends List" },
+    { class = "^firefox$", title = "^Library$" },
+}
+for i, match in ipairs(floating) do
+    hl.window_rule({ name = "float-" .. i, match = match, float = true, center = true, size = "1280 720" })
+end
+
+-- flameshot spans all monitors in one window, which must sit at 0,0 of the
+-- leftmost monitor. Re-pinned whenever the monitor layout changes.
+local function flameshotrule()
+    local left
+    for _, m in ipairs(hl.get_monitors()) do
+        if not left or m.x < left.x then
+            left = m
+        end
+    end
+    hl.window_rule({
+        name    = "flameshot",
+        match   = { title = "^flameshot$" },
+        float   = true,
+        pin     = true,
+        no_anim = true,
+        move    = "0 0",
+        monitor = left and left.name or nil,
+    })
+end
+flameshotrule()
+hl.on("monitor.added", flameshotrule)
+hl.on("monitor.removed", flameshotrule)
+
+hl.window_rule({ name = "nextcloud", match = { class = "^com.nextcloud.desktopclient.nextcloud$" }, float = true, workspace = "9 silent" })

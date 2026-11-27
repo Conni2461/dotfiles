@@ -1,0 +1,35 @@
+// dwm-style bar: tags | title (centered) | status + systray
+{
+  // below floating windows (flameshot), tiled windows still keep clear of it
+  "layer": "bottom",
+  "position": "top",
+  "spacing": 0,
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["hyprland/window"],
+  "modules-right": ["custom/ministatus", "tray"],
+
+  "hyprland/workspaces": {
+    // hyprland.lua gives monitor n the persistent workspaces n*10+1..9, show them as 1-9
+    "format": "{icon}",
+    "format-icons": { "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "11": "1", "12": "2", "13": "3", "14": "4", "15": "5", "16": "6", "17": "7", "18": "8", "19": "9", "21": "1", "22": "2", "23": "3", "24": "4", "25": "5", "26": "6", "27": "7", "28": "8", "29": "9" },
+    "sort-by": "id"
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "separate-outputs": true,
+    "tooltip": false
+  },
+
+  "custom/ministatus": {
+    // no interval: ministatus keeps running and prints one line per update
+    "exec": "ministatus --stdout",
+    "restart-interval": 5,
+    "escape": true,
+    "tooltip": false
+  },
+
+  "tray": {
+    "spacing": 2
+  }
+}

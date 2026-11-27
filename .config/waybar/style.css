@@ -1,0 +1,72 @@
+/* dwm look. Text padding is dwm's lrpad / 2 = (font height 17 + horizpadbar 6) / 2. */
+
+* {
+  font-family: monospace, "Noto Color Emoji";
+  font-size: 10pt;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+window#waybar {
+  background-color: rgba(29, 31, 33, 0.847); /* #1d1f21, dwm baralpha 0xd8 */
+  color: #c5c8c6;
+}
+
+#workspaces button {
+  padding: 0 11px;
+  background: transparent;
+  color: #c5c8c6;
+}
+
+#workspaces button:hover {
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: #cc6666;
+}
+
+/* dwm inverts urgent tags */
+#workspaces button.urgent {
+  background-color: #c5c8c6;
+  color: #1d1f21;
+}
+
+/* Occupied tag: dwm's hollow 4px box in the top-left corner, drawn as four 1px edges */
+#workspaces button:not(.empty) {
+  background-image: linear-gradient(#c5c8c6, #c5c8c6), linear-gradient(#c5c8c6, #c5c8c6),
+    linear-gradient(#c5c8c6, #c5c8c6), linear-gradient(#c5c8c6, #c5c8c6);
+  background-size: 4px 1px, 4px 1px, 1px 4px, 1px 4px;
+  background-position: 1px 1px, 1px 4px, 1px 1px, 4px 1px;
+  background-repeat: no-repeat;
+}
+
+/* The active tag holds the focused window, so dwm fills its box */
+#workspaces button.active:not(.empty) {
+  background-image: linear-gradient(#cc6666, #cc6666);
+  background-size: 4px 4px;
+  background-position: 1px 1px;
+}
+
+#workspaces button.urgent:not(.empty) {
+  background-image: linear-gradient(#1d1f21, #1d1f21), linear-gradient(#1d1f21, #1d1f21),
+    linear-gradient(#1d1f21, #1d1f21), linear-gradient(#1d1f21, #1d1f21);
+}
+
+#window {
+  padding: 0 11px;
+  color: #cc6666;
+}
+
+#custom-ministatus {
+  padding: 0 11px;
+}
+
+#tray {
+  padding-right: 2px;
+}
