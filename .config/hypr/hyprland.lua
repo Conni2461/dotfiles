@@ -220,9 +220,41 @@ local function tagrules()
         hl.dispatch(hl.dsp.focus({ monitor = active.name }))
     end
 end
+
+-- like dwm's updategeom: windows of an unplugged monitor keep their tag and
+-- move to the first monitor. Its tags stop being persistent and close.
+local function orphans()
+    local first, owned = nil, {}
+    for _, m in ipairs(hl.get_monitors()) do
+        if not first or m.id < first.id then
+            first = m
+        end
+        owned[m.id] = true
+    end
+    if not first then
+        return
+    end
+    for _, w in ipairs(hl.get_windows()) do
+        local id = w.workspace and w.workspace.id or 0
+        if id > 0 and id % 10 > 0 and not owned[id // 10] then
+            hl.dispatch(hl.dsp.window.move({ workspace = tag(first, id % 10), follow = false, window = "address:" .. w.address }))
+        end
+    end
+    for ws in pairs(pinned) do
+        if not owned[tonumber(ws) // 10] then
+            pinned[ws] = nil
+            hl.workspace_rule({ workspace = ws, persistent = false })
+        end
+    end
+end
+
 tagrules()
 hl.on("monitor.added", tagrules)
-hl.on("monitor.removed", tagrules)
+hl.on("monitor.removed", function()
+    tagrules()
+    orphans()
+end)
+hl.on("config.reloaded", orphans)
 
 for i = 1, 9 do
     hl.bind(key(mod, tostring(i)), function()
