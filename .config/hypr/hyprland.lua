@@ -106,7 +106,9 @@ hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "q
 hl.config({
     master = {
         mfact      = 0.55,
-        new_status = "slave", -- attachaside
+        -- attachaside: new windows go to the top of the stack, master stays
+        new_status = "slave",
+        new_on_top = true,
     },
 })
 
