@@ -1,0 +1,87 @@
+/* dwm colors: tomorrow-night with red accent */
+
+.window {
+    background-color: #1d1f21;
+    border: solid 2px #cc6666;
+    color: #c5c8c6;
+}
+
+notebook, notebook > header, notebook > stack, scrolledwindow, flowbox, flowboxchild {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+notebook > header {
+    padding: 0.5rem 1rem 0;
+}
+
+/* override the theme's hover/checked backgrounds and blue underline */
+tabs > tab, tabs > tab:hover, tabs > tab:checked, tabs > tab:checked:hover {
+    margin-right: 1rem;
+    background: none;
+    box-shadow: none;
+    border: none;
+    outline: none;
+}
+
+.tab-label {
+    color: #969896;
+}
+
+tabs > tab:hover > .tab-label {
+    color: #c5c8c6;
+}
+
+tabs > tab:checked, tabs > tab:checked:hover {
+    box-shadow: inset 0 -2px #cc6666;
+}
+
+tabs > tab:checked > .tab-label {
+    color: #c5c8c6;
+}
+
+.page {
+    padding: 1rem;
+}
+
+flowboxchild, flowboxchild:selected, flowboxchild:hover {
+    background: none;
+    outline: none;
+}
+
+flowboxchild > .card, button > .card {
+    background-color: #282a2e;
+    border: solid 2px #282a2e;
+    padding: 5px;
+}
+
+flowboxchild:hover > .card, button:hover > .card {
+    border-color: #969896;
+}
+
+flowboxchild:selected > .card, button:focus > .card {
+    border-color: #cc6666;
+}
+
+.image-label {
+    color: #c5c8c6;
+    font-size: 12px;
+    padding: 0.25rem;
+}
+
+.region-button {
+    background: #282a2e;
+    color: #c5c8c6;
+    border: solid 2px #cc6666;
+}
+
+.restore-button {
+    color: #c5c8c6;
+    margin: 0 1rem 0.5rem;
+}
+
+.restore-button check:checked {
+    background: #cc6666;
+    color: #1d1f21;
+}

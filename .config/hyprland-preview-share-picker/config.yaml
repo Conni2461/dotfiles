@@ -1,0 +1,4 @@
+# screen share picker, started by xdph (see ../hypr/xdph.conf)
+stylesheets: ["style.css"]
+outputs:
+  show_label: true
