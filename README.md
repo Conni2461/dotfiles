@@ -23,6 +23,7 @@ The current dotfiles refer to a system with [dwm](https://github.com/conni2461/d
 
 - [Install](#Install)
 - [Use](#Use)
+- [Hyprland](#Hyprland)
 - [Bash](#Bash)
 - [Zsh](#Zsh)
 - [Vim](#Vim)
@@ -66,6 +67,23 @@ config push
 Also you should change the email and name in the `.gitconfig` as well as the remote adresse.
 
 [Git bare article](https://www.atlassian.com/git/tutorials/dotfiles)
+
+## Hyprland
+
+The packages come from the NixOS config. Link the configs from the repo checkout:
+
+```sh
+d=~/repos/dotfiles/.config
+mkdir -p ~/.config/{hypr,waybar,foot,flameshot}
+ln -sf $d/hypr/hyprland.lua ~/.config/hypr/hyprland.lua
+ln -sf $d/hypr/hypridle.conf ~/.config/hypr/hypridle.conf
+ln -sf $d/hypr/xdph.conf ~/.config/hypr/xdph.conf
+ln -sf $d/waybar/config.jsonc ~/.config/waybar/config.jsonc
+ln -sf $d/waybar/style.css ~/.config/waybar/style.css
+ln -sf $d/foot/foot.ini ~/.config/foot/foot.ini
+ln -sf $d/flameshot/flameshot.ini ~/.config/flameshot/flameshot.ini
+ln -sfn $d/hyprland-preview-share-picker ~/.config/hyprland-preview-share-picker
+```
 
 ## Bash
 
