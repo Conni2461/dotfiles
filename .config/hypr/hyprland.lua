@@ -8,6 +8,9 @@
 ------------------
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- desktop01, preferred mode would give the AOC only 60Hz
+hl.monitor({ output = "desc:Ancor Communications Inc ASUS PB277 0x000051C1", mode = "2560x1440@74.92", position = "0x0", scale = 1 })
+hl.monitor({ output = "desc:AOC AG273QS8R4 OXVM7JA000030", mode = "2560x1440@240", position = "2560x0", scale = 1 })
 
 -----------------
 ---- PROGRAMS ----
