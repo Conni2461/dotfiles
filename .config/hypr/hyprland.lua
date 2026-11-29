@@ -23,7 +23,7 @@ local function floatterm(cmd)
 end
 
 -- dmenu look-alike, colors from dwm's config.h
-local menuopts = "-i -f 'monospace 10' -N 1d1f21 -n c5c8c6 -M cc6666 -m 1d1f21 -S cc6666 -s 1d1f21"
+local menuopts = "-i -f 'monospace 10' -N 1d1f21 -n c5c8c6 -M cc6666 -m 1d1f21 -S cc6666 -s 1d1f21 -H f0c674"
 
 -- ask before running cmd, replaces the rdq script
 local function confirm(prompt, cmd)
