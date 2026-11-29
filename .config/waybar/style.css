@@ -31,6 +31,11 @@ window#waybar {
   color: #cc6666;
 }
 
+/* dwm tags each monitor: this bar's own active workspace, focused or not */
+#workspaces button.visible {
+  color: #cc6666;
+}
+
 /* dwm inverts urgent tags */
 #workspaces button.urgent {
   background-color: #c5c8c6;
@@ -53,6 +58,12 @@ window#waybar {
   background-position: 1px 1px;
 }
 
+#workspaces button.visible:not(.empty) {
+  background-image: linear-gradient(#cc6666, #cc6666);
+  background-size: 4px 4px;
+  background-position: 1px 1px;
+}
+
 #workspaces button.urgent:not(.empty) {
   background-image: linear-gradient(#1d1f21, #1d1f21), linear-gradient(#1d1f21, #1d1f21),
     linear-gradient(#1d1f21, #1d1f21), linear-gradient(#1d1f21, #1d1f21);
@@ -60,6 +71,11 @@ window#waybar {
 
 #window {
   padding: 0 11px;
+  color: #c5c8c6;
+}
+
+/* dwm SchemeSel: red title only on the focused monitor's bar (patched waybar class) */
+window#waybar.focused #window {
   color: #cc6666;
 }
 
