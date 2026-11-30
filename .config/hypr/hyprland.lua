@@ -319,6 +319,18 @@ for i, match in ipairs(floating) do
     hl.window_rule({ name = "float-" .. i, match = match, float = true, center = true, size = "1280 720" })
 end
 
+-- dialogs float centered at their own size, like dwm does for transient
+-- windows. GTK3 (firefox) doesn't mark dialogs modal, so match by title.
+local dialogs = {
+    { modal = true },
+    { class = "^xdg-desktop-portal-gtk$" }, -- portal file chooser
+    { title = "^(Open File|Open Files|Open Folder|Save File|Save As|File Upload|Enter name of file to save to)" },
+    { class = "^firefox$", title = "^Opening " }, -- "what should firefox do with this file"
+}
+for i, match in ipairs(dialogs) do
+    hl.window_rule({ name = "dialog-" .. i, match = match, float = true, center = true })
+end
+
 -- flameshot spans all monitors in one window, which must sit at 0,0 of the
 -- leftmost monitor. Re-pinned whenever the monitor layout changes, the named
 -- rule is updated in place.
