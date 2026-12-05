@@ -2,7 +2,7 @@ autoload -Uz colors
 colors
 setopt PROMPT_SUBST
 
-PS1='%B%{$fg[red]%}[%{$fg[yellow]%}%n%{$fg[green]%}@%{$fg[blue]%}%M %{$fg[magenta]%}%c%{$fg[red]%}]%{$reset_color%}$(git_super_status)%B$%b '
+PS1='%B%{$fg[red]%}[%{$fg[yellow]%}%n%{$fg[green]%}@%{$fg[blue]%}%M %{$fg[magenta]%}%c%{$fg[red]%}]%{$reset_color%}${_git_prompt}%B$%b '
 
 NPM_PACKAGES="$HOME/.npm-packages"
 export PATH=$PATH:$HOME/bin:$NPM_PACKAGES/bin

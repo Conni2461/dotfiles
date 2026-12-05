@@ -1,79 +1,47 @@
-__GIT_PROMPT_DIR=$XDG_CONFIG_HOME/zsh/plugins
+# Git segment for PS1: one `git status` per prompt, parsed in pure zsh.
+# Use ${_git_prompt} in PS1 (needs PROMPT_SUBST).
 
-## Hook function definitions
-function chpwd_update_git_vars() {
-    update_current_git_vars
-}
+function _git_prompt_update() {
+  _git_prompt=
+  local out
+  out=$(git status --porcelain=v2 --branch --show-stash 2>/dev/null) || return
 
-function preexec_update_git_vars() {
-  case "$2" in
-    git*|hub*|gh*|stg*) __EXECUTED_GIT_COMMAND=1 ;;
-  esac
-}
-
-function precmd_update_git_vars() {
-  if [ -n "$__EXECUTED_GIT_COMMAND" ] || [ ! -n "$ZSH_THEME_GIT_PROMPT_CACHE" ]; then
-    update_current_git_vars
-    unset __EXECUTED_GIT_COMMAND
+  local line oid branch
+  local -a ab
+  local -i ahead behind staged conflicts changed untracked stashed
+  for line in "${(@f)out}"; do
+    case $line in
+      '# branch.oid '*)  oid=${line#'# branch.oid '} ;;
+      '# branch.head '*) branch=${line#'# branch.head '} ;;
+      '# branch.ab '*)   ab=(${=line}); ahead=${ab[3]#+}; behind=${ab[4]#-} ;;
+      '# stash '*)       stashed=${line#'# stash '} ;;
+      [12]' '*)          # "1 XY ...": X = index, Y = worktree, '.' = unchanged
+                         [[ $line[3] != . ]] && (( ++staged ))
+                         [[ $line[4] != . ]] && (( ++changed )) ;;
+      'u '*)             (( ++conflicts )) ;;
+      '? '*)             (( ++untracked )) ;;
+    esac
+  done
+  if [[ $branch == '(detached)' ]]; then
+    branch=$(git describe --tags --exact-match 2>/dev/null) || branch=${oid[1,7]}
   fi
+
+  local r="%{$reset_color%}"
+  local s=$ZSH_THEME_GIT_PROMPT_PREFIX$ZSH_THEME_GIT_PROMPT_BRANCH${branch//\%/%%}$r
+  (( behind ))    && s+=$ZSH_THEME_GIT_PROMPT_BEHIND$behind$r
+  (( ahead ))     && s+=$ZSH_THEME_GIT_PROMPT_AHEAD$ahead$r
+  s+=$ZSH_THEME_GIT_PROMPT_SEPARATOR
+  (( staged ))    && s+=$ZSH_THEME_GIT_PROMPT_STAGED$staged$r
+  (( conflicts )) && s+=$ZSH_THEME_GIT_PROMPT_CONFLICTS$conflicts$r
+  (( changed ))   && s+=$ZSH_THEME_GIT_PROMPT_CHANGED$changed$r
+  (( untracked )) && s+=$ZSH_THEME_GIT_PROMPT_UNTRACKED$untracked$r
+  (( stashed ))   && s+=$ZSH_THEME_GIT_PROMPT_STASHED$stashed$r
+  (( staged + conflicts + changed + untracked + stashed )) || s+=$ZSH_THEME_GIT_PROMPT_CLEAN
+  _git_prompt=$s$r$ZSH_THEME_GIT_PROMPT_SUFFIX
 }
 
 autoload -U add-zsh-hook
-add-zsh-hook chpwd chpwd_update_git_vars
-add-zsh-hook precmd precmd_update_git_vars
-add-zsh-hook preexec preexec_update_git_vars
-
-## Function definitions
-function update_current_git_vars() {
-  unset __CURRENT_GIT_STATUS
-
-  local gitstatus="$__GIT_PROMPT_DIR/gitstatus.py"
-  _GIT_STATUS=$(python ${gitstatus} 2>/dev/null)
-   __CURRENT_GIT_STATUS=("${(@s: :)_GIT_STATUS}")
-  GIT_BRANCH=$__CURRENT_GIT_STATUS[1]
-  GIT_AHEAD=$__CURRENT_GIT_STATUS[2]
-  GIT_BEHIND=$__CURRENT_GIT_STATUS[3]
-  GIT_STAGED=$__CURRENT_GIT_STATUS[4]
-  GIT_CONFLICTS=$__CURRENT_GIT_STATUS[5]
-  GIT_CHANGED=$__CURRENT_GIT_STATUS[6]
-  GIT_UNTRACKED=$__CURRENT_GIT_STATUS[7]
-  GIT_STASHED=$__CURRENT_GIT_STATUS[8]
-  GIT_CLEAN=$__CURRENT_GIT_STATUS[9]
-}
-
-git_super_status() {
-  precmd_update_git_vars
-  if [ -n "$__CURRENT_GIT_STATUS" ]; then
-    STATUS="$ZSH_THEME_GIT_PROMPT_PREFIX$ZSH_THEME_GIT_PROMPT_BRANCH$GIT_BRANCH%{${reset_color}%}"
-    if [ "$GIT_BEHIND" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_BEHIND$GIT_BEHIND%{${reset_color}%}"
-    fi
-    if [ "$GIT_AHEAD" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_AHEAD$GIT_AHEAD%{${reset_color}%}"
-    fi
-    STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_SEPARATOR"
-    if [ "$GIT_STAGED" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_STAGED$GIT_STAGED%{${reset_color}%}"
-    fi
-    if [ "$GIT_CONFLICTS" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_CONFLICTS$GIT_CONFLICTS%{${reset_color}%}"
-    fi
-    if [ "$GIT_CHANGED" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_CHANGED$GIT_CHANGED%{${reset_color}%}"
-    fi
-    if [ "$GIT_UNTRACKED" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_UNTRACKED$GIT_UNTRACKED%{${reset_color}%}"
-    fi
-    if [ "$GIT_STASHED" -ne "0" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_STASHED$GIT_STASHED%{${reset_color}%}"
-    fi
-    if [ "$GIT_CLEAN" -eq "1" ]; then
-      STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_CLEAN"
-    fi
-    STATUS="$STATUS%{${reset_color}%}$ZSH_THEME_GIT_PROMPT_SUFFIX"
-    echo "$STATUS"
-  fi
-}
+add-zsh-hook precmd _git_prompt_update
 
 # Default values for the appearance of the prompt.
 ZSH_THEME_GIT_PROMPT_PREFIX=" ("
