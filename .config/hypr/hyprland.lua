@@ -331,29 +331,41 @@ for i, match in ipairs(dialogs) do
     hl.window_rule({ name = "dialog-" .. i, match = match, float = true, center = true })
 end
 
--- flameshot spans all monitors in one window, which must sit at 0,0 of the
--- leftmost monitor. Re-pinned whenever the monitor layout changes, the named
--- rule is updated in place.
+-- flameshot spans all monitors in one window covering the whole layout. Its
+-- fullscreen request is ignored, fullscreen would clamp it to a single
+-- monitor. The rule's monitor-local `move` misplaced it, so it is moved to
+-- absolute layout coordinates on open. Recomputed when the layout changes,
+-- the named rule is updated in place.
+local flameshotpos = { x = 0, y = 0 }
 local function flameshotrule()
-    local left
+    local x0, y0, x1, y1
     for _, m in ipairs(hl.get_monitors()) do
-        if not left or m.x < left.x then
-            left = m
-        end
+        x0 = math.min(x0 or m.x, m.x)
+        y0 = math.min(y0 or m.y, m.y)
+        x1 = math.max(x1 or 0, m.x + math.floor(m.width / m.scale))
+        y1 = math.max(y1 or 0, m.y + math.floor(m.height / m.scale))
     end
+    flameshotpos = { x = x0 or 0, y = y0 or 0 }
     hl.window_rule({
-        name    = "flameshot",
-        match   = { title = "^flameshot$" },
-        float   = true,
-        pin     = true,
-        no_anim = true,
-        move    = "0 0",
-        monitor = left and left.name or nil,
+        name           = "flameshot",
+        match          = { title = "^flameshot$" },
+        float          = true,
+        pin            = true,
+        no_anim        = true,
+        suppress_event = "fullscreen",
+        border_size    = 0,
+        rounding       = 0,
+        size           = x0 and (x1 - x0) .. " " .. (y1 - y0) or nil,
     })
 end
 flameshotrule()
 hl.on("monitor.added", flameshotrule)
 hl.on("monitor.removed", flameshotrule)
 hl.on("monitor.layout_changed", flameshotrule) -- kanshi moved monitors
+hl.on("window.open", function(w)
+    if w and w.title == "flameshot" then
+        hl.dispatch(hl.dsp.window.move({ window = w, x = flameshotpos.x, y = flameshotpos.y, relative = false }))
+    end
+end)
 
 hl.window_rule({ name = "nextcloud", match = { class = "^com.nextcloud.desktopclient.nextcloud$" }, float = true, workspace = "9 silent" })
