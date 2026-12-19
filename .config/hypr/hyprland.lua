@@ -162,10 +162,25 @@ hl.bind(key(dmod, "J"),     hl.dsp.layout("rollnext")) -- rotatestack
 hl.bind(key(dmod, "K"),     hl.dsp.layout("rollprev"))
 hl.bind(key(dmod, "Down"),  hl.dsp.layout("rollnext"))
 hl.bind(key(dmod, "Up"),    hl.dsp.layout("rollprev"))
-hl.bind(key(mod, "J"),      hl.dsp.window.cycle_next({ next = true }))
-hl.bind(key(mod, "K"),      hl.dsp.window.cycle_next({ next = false }))
-hl.bind(key(mod, "Down"),   hl.dsp.window.cycle_next({ next = true }))
-hl.bind(key(mod, "Up"),     hl.dsp.window.cycle_next({ next = false }))
+-- dwm focusstack: master layout walks master -> pile top -> down. The
+-- generic cycle_next only understands the internal window list, so it
+-- visits the stack out of visual order; keep it for floating windows,
+-- layoutmsg only handles tiled ones.
+local function focusstack(next)
+    return function()
+        local win = hl.get_active_window()
+        if win and win.floating then
+            hl.dispatch(hl.dsp.window.cycle_next({ next = next }))
+        else
+            hl.dispatch(hl.dsp.layout(next and "cyclenext" or "cycleprev"))
+        end
+    end
+end
+
+hl.bind(key(mod, "J"),      focusstack(true))
+hl.bind(key(mod, "K"),      focusstack(false))
+hl.bind(key(mod, "Down"),   focusstack(true))
+hl.bind(key(mod, "Up"),     focusstack(false))
 hl.bind(key(mod, "I"),      hl.dsp.layout("addmaster"))
 hl.bind(key(mod, "O"),      hl.dsp.layout("removemaster"))
 hl.bind(key(mod, "H"),      hl.dsp.layout("mfact -0.05"))
