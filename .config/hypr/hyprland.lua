@@ -59,6 +59,10 @@ hl.config({
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
         background_color        = 0xff1d1f21,
+        vrr                     = 3, -- fullscreen games/videos only
+    },
+    render = {
+        direct_scanout = 2, -- fullscreen games only
     },
 })
 
@@ -345,6 +349,13 @@ local dialogs = {
 for i, match in ipairs(dialogs) do
     hl.window_rule({ name = "dialog-" .. i, match = match, float = true, center = true })
 end
+
+-- Enable game-only VRR and direct scanout for Proton without per-game rules.
+hl.window_rule({
+    name = "proton-game-content",
+    match = { class = "steam_app.*" },
+    content = "game",
+})
 
 -- flameshot spans all monitors in one window covering the whole layout. Its
 -- fullscreen request is ignored, fullscreen would clamp it to a single
