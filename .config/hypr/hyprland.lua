@@ -138,6 +138,7 @@ hl.config({
         kb_variant   = "nodeadkeys",
         kb_model     = "pc105",
         kb_options   = "caps:escape",
+        numlock_by_default = true,
         repeat_delay = 300,
         repeat_rate  = 50, -- autostart.sh ran `xset r rate 300 50`
         follow_mouse = 1,
