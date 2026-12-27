@@ -27,7 +27,10 @@
     "exec": "ministatus --stdout",
     "restart-interval": 5,
     "escape": true,
-    "tooltip": false
+    "tooltip": false,
+    // {x} is the click position in percent of the module width, ministatus maps it to a block
+    "on-click": "ministatus click left {x}",
+    "on-click-right": "ministatus click right {x}"
   },
 
   "tray": {
