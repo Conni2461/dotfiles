@@ -3,10 +3,10 @@
 usage="Usage:   $0 FILE [OPTIONS]
 Options: <x> <y> <max width> <max height>"
 
-[ -z "$1" ] && echo "${usage}" && exit
-[ "$1" == "-h" ] && echo "${usage}" && exit
-[ "$1" == "--help" ] && echo "${usage}" && exit
-[ ! -f "$1" ] && echo -e "$1 Is not an image \n\n${usage}" && exit
+[[ -z "$1" ]] && echo "${usage}" && exit
+[[ "$1" == "-h" ]] && echo "${usage}" && exit
+[[ "$1" == "--help" ]] && echo "${usage}" && exit
+[[ ! -f "$1" ]] && echo -e "$1 Is not an image \n\n${usage}" && exit
 file "$1" | grep -v image > /dev/null 2>&1 && echo -e "$1 Is not an image \n\n${usage}" && exit
 
 source "$(ueberzug library)"
@@ -31,7 +31,7 @@ function gcd {
   fi
 }
 
-if [ -n "$2" ]; then
+if [[ -n "$2" ]]; then
   x=$2
   y=$3
   w=$4
@@ -43,7 +43,7 @@ else
   height=$(identify -format "%h" "$1")
   d=$(gcd "${width}" "${height}")
 
-  if [ "${d}" -eq 1 ]; then
+  if [[ "${d}" -eq 1 ]]; then
     w=${defaultw}
     h=${defaulth}
   else

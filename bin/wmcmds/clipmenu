@@ -51,7 +51,7 @@ else
     )
 fi
 
-[[ ${chosen_line} ]] || exit 1
+[[ -n ${chosen_line} ]] || exit 1
 
 file=${cache_dir}/$(cksum <<< "${chosen_line}")
 

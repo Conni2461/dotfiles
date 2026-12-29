@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-if [ $# -eq 0 ]; then
+if [[ $# -eq 0 ]]; then
     echo "Usage: $0 <pid>"
     exit 1
 fi
@@ -8,7 +8,7 @@ fi
 declare -a arr
 arr=("$1" 0)
 
-while [ ${#arr[@]} -gt 0 ]; do
+while [[ ${#arr[@]} -gt 0 ]]; do
 
     # remove last element
     space=${arr[${#arr[@]}-1]}
@@ -16,7 +16,7 @@ while [ ${#arr[@]} -gt 0 ]; do
     pid=${arr[${#arr[@]}-1]}
     unset arr[${#arr[@]}-1]
 
-    [ -d "/proc/${pid}" ] || continue
+    [[ -d "/proc/${pid}" ]] || continue
 
     GREP_OPTS=${GREP_OPTS:-"
       --color=auto

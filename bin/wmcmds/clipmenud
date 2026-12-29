@@ -136,7 +136,7 @@ fi
 
 command -v xdotool >/dev/null 2>&1 && has_xdotool=1
 
-if [[ ${CM_IGNORE_WINDOW} ]] && ! (( has_xdotool )); then
+if [[ -n ${CM_IGNORE_WINDOW} ]] && ! (( has_xdotool )); then
     echo "WARN: CM_IGNORE_WINDOW does not work without xdotool, which is not installed" >&2
 fi
 
@@ -155,7 +155,7 @@ while true; do
         fi
     fi
 
-    if [[ ${CM_IGNORE_WINDOW} ]] && (( has_xdotool )); then
+    if [[ -n ${CM_IGNORE_WINDOW} ]] && (( has_xdotool )); then
         windowname="$(xdotool getactivewindow getwindowname)"
         if [[ "${windowname}" =~ ${CM_IGNORE_WINDOW} ]]; then
             debug "ignoring clipboard because windowname \"${windowname}\" matches \"${CM_IGNORE_WINDOW}\""
@@ -199,8 +199,8 @@ while true; do
         # If we were in the middle of doing a selection when the previous poll
         # ran, then we may have got a partial clip.
         possible_partial=${last_data[${selection}]}
-        if [[ ${possible_partial} && ${data} == "${possible_partial}"* ]] ||
-           [[ ${possible_partial} && ${data} == *"${possible_partial}" ]]; then
+        if [[ -n ${possible_partial} && ${data} == "${possible_partial}"* ]] ||
+           [[ -n ${possible_partial} && ${data} == *"${possible_partial}" ]]; then
             debug "${possible_partial} is a possible partial of ${data}"
             debug "Removing ${last_filename[${selection}]}"
 

@@ -19,7 +19,7 @@ videocompress() { ffmpeg -i $1 -vcodec libx265 -crf 28 $1_compress.mp4; }
 tomp3() { ffmpeg -i $1 -vn -ar 44100 -ac 2 -b:a 192k "${1%.*}.mp3"; }
 
 n() {
-  if [ -n ${NNNLVL} ] && [ "${NNNLVL:-0}" -ge 1 ]; then
+  if [[ -n ${NNNLVL} ]] && [[ "${NNNLVL:-0}" -ge 1 ]]; then
     echo "nnn is already running"
     return
   fi
@@ -28,7 +28,7 @@ n() {
 
   nnn "$@"
 
-  if [ -f "${NNN_TMPFILE}" ]; then
+  if [[ -f "${NNN_TMPFILE}" ]]; then
     . "${NNN_TMPFILE}"
     rm -f "${NNN_TMPFILE}" > /dev/null
   fi
