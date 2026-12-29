@@ -3,7 +3,7 @@
 
 alias notify="sudo -u \#1000 DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus notify-send"
 
-ping -q -w 1 -c 1 $(ip r | grep -m 1 default | cut -d ' ' -f 3) > /dev/null || exit
+ping -q -w 1 -c 1 "$(ip r | grep -m 1 default | cut -d ' ' -f 3)" > /dev/null || exit
 
 notify "Checking for package updates..."
 
