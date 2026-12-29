@@ -25,7 +25,7 @@ end
 -- dmenu look-alike, colors from dwm's config.h
 local menuopts = "-i -f 'monospace 10' -N 1d1f21 -n c5c8c6 -M cc6666 -m 1d1f21 -S cc6666 -s 1d1f21 -H f0c674"
 
--- ask before running cmd, replaces the rdq script
+-- ask before running cmd
 local function confirm(prompt, cmd)
     -- `test`, not `[`: Hyprland reads a leading [...] as exec rules
     return string.format("test \"$(printf 'No\\nYes' | wmenu %s -p '%s')\" = Yes && %s", menuopts, prompt, cmd)
