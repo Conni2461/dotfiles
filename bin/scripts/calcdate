@@ -3,7 +3,7 @@
 usage="$0 HH:mm TZ"
 
 if [ "$1" = "" ]; then
-  echo "$usage"
+  echo "${usage}"
   exit 1
 fi
 
@@ -16,7 +16,7 @@ t_minutes=$(echo "$1" | cut -d : -f 2)
 h=$((t_hour - c_hour))
 m=$((t_minutes - c_minutes))
 
-if [ "$m" -lt "0" ]; then
+if [ "${m}" -lt "0" ]; then
   h=$((h - 1))
   m=$((m + 60))
 fi

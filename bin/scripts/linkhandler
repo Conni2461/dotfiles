@@ -2,7 +2,7 @@
 
 # If no url given. Opens browser. For using script as $BROWSER.
 [ -z "$1" ] && {
-  "$BROWSER"
+  "${BROWSER}"
   exit
 }
 
@@ -18,7 +18,7 @@ case "$1" in
     ;;
   *)
     if [ -f "$1" ]; then
-      "$TERMINAL" -e "$EDITOR $1"
-    else setsid "$BROWSER" "$1" > /dev/null 2>&1 & fi
+      "${TERMINAL}" -e "${EDITOR} $1"
+    else setsid "${BROWSER}" "$1" > /dev/null 2>&1 & fi
     ;;
 esac

@@ -49,10 +49,10 @@ preview() {
   case "$2" in
     '??'*)
       file=$(path "$2")
-      if [ -d "$file" ]; then
-        eza -la --color always --tree "$file"
+      if [ -d "${file}" ]; then
+        eza -la --color always --tree "${file}"
       else
-        bat --color=always "$file"
+        bat --color=always "${file}"
       fi
       ;;
     *)
@@ -73,18 +73,18 @@ main() {
     worktree) entries=$(status | grep -v -e '^. ' -e '^??' -e '^U' -e '^.U' -e '^AA' -e '^DD') ;;
     index) entries=$(status | grep -v -e '^ ' -e '^??') ;;
   esac
-  [ -z "$entries" ] && exit
+  [ -z "${entries}" ] && exit
 
-  echo "$entries" | sk --prompt="$2" -m --reverse --preview "'$0' preview $1 {}" |
+  echo "${entries}" | sk --prompt="$2" -m --reverse --preview "'$0' preview $1 {}" |
     while IFS= read -r line; do
-      if [ "$1" = index ]; then paths "$line"; else path "$line"; fi
+      if [ "$1" = index ]; then paths "${line}"; else path "${line}"; fi
     done
 }
 
 # A checksum of each file's worktree diff, to tell which files a patch changed.
 sums() {
   for f in "$@"; do
-    echo "$(git diff -- "$f" | cksum) $f"
+    echo "$(git diff -- "${f}" | cksum) ${f}"
   done
 }
 
@@ -92,10 +92,10 @@ sums() {
 # shellcheck disable=SC2086
 patch() {
   msg=$1 && shift
-  before=$(sums $files)
-  "$@" -- $files || exit
-  changed=$(sums $files | grep -vxF "$before" | cut -d' ' -f3-)
-  if [ -n "$changed" ]; then echo "$msg" && echo "$changed"; fi
+  before=$(sums ${files})
+  "$@" -- ${files} || exit
+  changed=$(sums ${files} | grep -vxF "${before}" | cut -d' ' -f3-)
+  if [ -n "${changed}" ]; then echo "${msg}" && echo "${changed}"; fi
 }
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -106,33 +106,33 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 case "$1" in
   af)
     files=$(main add '[Add Files] >')
-    [ -z "$files" ] && exit
-    git add -- $files && echo "Files added:" && echo "$files"
+    [ -z "${files}" ] && exit
+    git add -- ${files} && echo "Files added:" && echo "${files}"
     ;;
   ah)
     files=$(main worktree '[Add Hunks] >')
-    [ -z "$files" ] && exit
+    [ -z "${files}" ] && exit
     patch "Hunks added:" git add --patch
     ;;
   cf)
     files=$(main worktree '[Checkout Files] >')
-    [ -z "$files" ] && exit
-    git checkout -- $files >/dev/null && echo "Files restored:" && echo "$files"
+    [ -z "${files}" ] && exit
+    git checkout -- ${files} >/dev/null && echo "Files restored:" && echo "${files}"
     ;;
   ch)
     files=$(main worktree '[Checkout Hunks] >')
-    [ -z "$files" ] && exit
+    [ -z "${files}" ] && exit
     patch "Hunks restored:" git checkout -p
     ;;
   uf)
     files=$(main index '[Unstage Files] >')
-    [ -z "$files" ] && exit
+    [ -z "${files}" ] && exit
     # Without a commit there is no HEAD to reset to.
     if git rev-parse -q --verify HEAD >/dev/null; then
-      git reset HEAD -- $files >/dev/null
+      git reset HEAD -- ${files} >/dev/null
     else
-      git rm -q --cached -- $files
-    fi && echo "Files unstaged:" && echo "$files"
+      git rm -q --cached -- ${files}
+    fi && echo "Files unstaged:" && echo "${files}"
     ;;
   preview) preview "$2" "$3" ;;
   *) exit 1 ;;

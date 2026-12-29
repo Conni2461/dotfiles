@@ -2,7 +2,7 @@
 
 hour=$(date +%I)
 minutes=$(date +%M)
-case $hour in
+case ${hour} in
   01) word="one" ;;
   02) word="two" ;;
   03) word="three" ;;
@@ -17,11 +17,11 @@ case $hour in
   12) word="twelve" ;;
 esac
 
-if [ "$minutes" -lt 30 ]; then
+if [ "${minutes}" -lt 30 ]; then
   addition="o’clock"
 else
   addition="thirty"
 fi
 
-icon=$(grep -w "$word" ~/bin/shared/unicode | grep -w "$addition" | awk '{print $1}')
-echo "$icon" "$(date '+%m/%d/%Y %I:%M %p')"
+icon=$(grep -w "${word}" ~/bin/shared/unicode | grep -w "${addition}" | awk '{print $1}')
+echo "${icon}" "$(date '+%m/%d/%Y %I:%M %p')"

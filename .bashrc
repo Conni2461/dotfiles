@@ -11,7 +11,7 @@ bind 'set completion-ignore-case on'
 export PS1="\[$(tput bold)\]\[$(tput setaf 1)\][\[$(tput setaf 3)\]\u\[$(tput setaf 2)\]@\[$(tput setaf 4)\]\h \[$(tput setaf 5)\]\W\[$(tput setaf 1)\]]\[$(tput setaf 7)\]\\$ \[$(tput sgr0)\]"
 
 # Use same history file for zsh and bash
-export HISTFILE=$HOME/.sh_history
+export HISTFILE=${HOME}/.sh_history
 
 # Enable gpg signing over ssh
 export GPG_TTY=$(tty)
@@ -19,8 +19,8 @@ export GPG_TTY=$(tty)
 # Fix ssh for some terminals
 export TERM=xterm-256color
 
-source "$HOME/.config/aliasrc"
-source "$HOME/.config/functionrc"
+source "${HOME}/.config/aliasrc"
+source "${HOME}/.config/functionrc"
 
 # Load grc aliases
 [[ -s "/etc/grc.bashrc" ]] && source /etc/grc.bashrc

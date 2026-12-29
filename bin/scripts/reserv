@@ -6,15 +6,15 @@ if [ "$(id -u)" != "0" ]; then
 fi
 
 pids="$(lsof -d DEL 2> /dev/null | awk '$8~/\/usr\/lib/ {printf $2" "}')"
-[ -z "$pids" ] && exit 0
+[ -z "${pids}" ] && exit 0
 
-services="$(ps -o unit= $pids | sort -u)"
-[ -z "$services" ] && exit 0
+services="$(ps -o unit= ${pids} | sort -u)"
+[ -z "${services}" ] && exit 0
 
-selection=$(echo "$services" | grep 'service' | sk -m --reverse)
+selection=$(echo "${services}" | grep 'service' | sk -m --reverse)
 
-[ -z "$selection" ] && exit 0
+[ -z "${selection}" ] && exit 0
 
-echo "$selection" | while read -r i; do
-  systemctl restart "$i"
+echo "${selection}" | while read -r i; do
+  systemctl restart "${i}"
 done

@@ -24,26 +24,26 @@ mrun() {
   else
     [ "$2" != "" ] && symbol="$2 " || symbol=""
   fi
-  tmp=$($1 $arg)
+  tmp=$($1 ${arg})
 
-  [ "$tmp" != "" ] && echo "${symbol}${tmp} | "
+  [ "${tmp}" != "" ] && echo "${symbol}${tmp} | "
 }
 
 fmodules() {
   IFS='
 	'
-  for m in $modules; do
-    if [ "$m" != "${m#\#}" ]; then
+  for m in ${modules}; do
+    if [ "${m}" != "${m#\#}" ]; then
       continue
     fi
-    arg1=$(echo $m | awk '{print $1;}')
-    arg2=$(echo $m | awk '{print $2;}')
-    arg3=$(echo $m | awk '{print $3;}')
+    arg1=$(echo ${m} | awk '{print $1;}')
+    arg2=$(echo ${m} | awk '{print $2;}')
+    arg3=$(echo ${m} | awk '{print $3;}')
 
-    output="$output$(mrun $arg1 $arg2 $arg3)"
+    output="${output}$(mrun ${arg1} ${arg2} ${arg3})"
   done
 
-  echo $output
+  echo ${output}
 }
 
 while true; do

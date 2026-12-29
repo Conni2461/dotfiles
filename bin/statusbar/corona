@@ -20,12 +20,12 @@ case $1 in
     shift
     ;;
   -h)
-    echo "$usage"
+    echo "${usage}"
     exit 0
     ;;
   "") ;;
   -*)
-    echo "$usage"
+    echo "${usage}"
     exit 0
     ;;
 esac
@@ -33,7 +33,7 @@ esac
 country_code=$1
 prev_code=$(cat ~/.cache/corona 2> /dev/null | tail -n 1)
 
-if [ "$(stat -c %y ~/.cache/corona 2> /dev/null | cut -d' ' -f2 | cut -d':' -f1)" != "$(date '+%H')" ] || [ "$refresh" = "true" ] || [ "$prev_code" != "$country_code" ]; then
+if [ "$(stat -c %y ~/.cache/corona 2> /dev/null | cut -d' ' -f2 | cut -d':' -f1)" != "$(date '+%H')" ] || [ "${refresh}" = "true" ] || [ "${prev_code}" != "${country_code}" ]; then
   curl -s "https://corona-stats.online/${country_code}" > ~/.cache/corona
   printf "\n%s\n" ${country_code} >> ~/.cache/corona
 fi

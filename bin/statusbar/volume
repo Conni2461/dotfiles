@@ -4,12 +4,12 @@
 
 vol=$(pulsemixer --get-volume | awk '{print $1}')
 
-if [ "$vol" -gt "70" ]; then
+if [ "${vol}" -gt "70" ]; then
   icon="🔊"
-elif [ "$vol" -lt "30" ]; then
+elif [ "${vol}" -lt "30" ]; then
   icon="🔈"
 else
   icon="🔉"
 fi
 
-printf "%s %s%%\\n" "$icon" "$vol"
+printf "%s %s%%\\n" "${icon}" "${vol}"

@@ -8,7 +8,7 @@ if ! command -v grc > /dev/null 2>&1; then
 else
   coloredoutput=$(grc --colour=on df -kHT)
   lines=$(echo "${output}" | grep -Ewn '/|boot|home|internal' | cut -d: -f1)
-  for i in $lines; do
+  for i in ${lines}; do
     echo "${coloredoutput}" | sed -n "${i}"p
   done
 fi

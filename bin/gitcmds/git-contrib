@@ -24,14 +24,14 @@ esac
 
 repo="${2:-.}"
 
-if ! git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  echo "Error: '$repo' is not a git repository" >&2
+if ! git -C "${repo}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Error: '${repo}' is not a git repository" >&2
   exit 1
 fi
 
 # %aN respects .mailmap, so people with several emails/names can be merged there.
 # Merge commits are skipped so their diffs aren't counted twice.
-git -C "$repo" log --no-merges --since="$months months ago" \
+git -C "${repo}" log --no-merges --since="${months} months ago" \
     --pretty=format:'@@@%aN' --numstat |
 awk -F'\t' '
   /^@@@/ { author = substr($0, 4); commits[author]++; next }
@@ -41,7 +41,7 @@ awk -F'\t' '
       printf "%s\t%d\t%d\t%d\n", a, commits[a], add[a] + 0, del[a] + 0
   }' |
 sort -t$'\t' -k2,2nr -k3,3nr |
-awk -F'\t' -v months="$months" '
+awk -F'\t' -v months="${months}" '
   {
     n++; name[n] = $1; c[n] = $2; a[n] = $3; d[n] = $4
     if (length($1) > w) w = length($1)

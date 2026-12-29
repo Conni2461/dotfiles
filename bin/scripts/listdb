@@ -3,19 +3,19 @@
 if [ "$1" = "" ]; then exit 1; fi
 
 if [ "$2" = "-t" ]; then
-  upcoming=$(sed -e '1,/-----/d' "$HOME/Nextcloud/docs/lists/$1.txt" | awk NF)
-  dates=$(echo "$upcoming" | cut -d- -f 1 | awk NF | sed '/^$/d')
+  upcoming=$(sed -e '1,/-----/d' "${HOME}/Nextcloud/docs/lists/$1.txt" | awk NF)
+  dates=$(echo "${upcoming}" | cut -d- -f 1 | awk NF | sed '/^$/d')
   while read -r line; do
-    if [ "$line" = "$(date '+%d.%m')" ]; then
-      beginning=$(echo "$upcoming" | awk "/$line/{p=1}p" | sed -e "s/$(date '+%d.%m')   /\t/g")
-      final=$(echo "$beginning" | sed -e '/[0-9][0-9].[0-9][0-9].*/,$d;s/^[ \t]*//;s/^- //g')
-      echo "$final"
+    if [ "${line}" = "$(date '+%d.%m')" ]; then
+      beginning=$(echo "${upcoming}" | awk "/${line}/{p=1}p" | sed -e "s/$(date '+%d.%m')   /\t/g")
+      final=$(echo "${beginning}" | sed -e '/[0-9][0-9].[0-9][0-9].*/,$d;s/^[ \t]*//;s/^- //g')
+      echo "${final}"
     fi
-  done <<< "$dates"
+  done <<< "${dates}"
   exit
 fi
 
-TOPLIST=$(sed -e '/-----/,$d' "$HOME/Nextcloud/docs/lists/$1.txt" | awk NF | cut -d- -f2)
+TOPLIST=$(sed -e '/-----/,$d' "${HOME}/Nextcloud/docs/lists/$1.txt" | awk NF | cut -d- -f2)
 CountMovie=$(echo "${TOPLIST}" | grep -c Movie)
 CountShow=$(echo "${TOPLIST}" | grep -c Show)
 CountDocu=$(echo "${TOPLIST}" | grep -c Documentation)
@@ -25,4 +25,4 @@ echo "Shows to watch:           ${CountShow}"
 echo "Documentation to watch:   ${CountDocu}"
 echo "Sum:                      $((CountMovie + CountShow + CountDocu))"
 echo "Upcoming:"
-sed -e '1,/-----/d' "$HOME/Nextcloud/docs/lists/$1.txt" | awk NF
+sed -e '1,/-----/d' "${HOME}/Nextcloud/docs/lists/$1.txt" | awk NF

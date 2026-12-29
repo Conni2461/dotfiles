@@ -4,8 +4,8 @@
 csum=""
 new_csum=$(sha1sum "$(which dwm)")
 while true; do
-  if [ "$csum" != "$new_csum" ]; then
-    csum=$new_csum
+  if [ "${csum}" != "${new_csum}" ]; then
+    csum=${new_csum}
     pkill dwmbar
     dwm > /tmp/dwm.log 2>&1
   else
