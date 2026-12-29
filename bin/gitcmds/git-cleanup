@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+#
+# git-cleanup - list branches already merged into the base branch and delete them.
+#
+#   ./git-cleanup            list merged branches, ask once, delete all
+#   ./git-cleanup -i         pick branches interactively with fzf
+#   ./git-cleanup -b develop compare against a specific base branch
+#   ./git-cleanup -n         dry run, only show what would be deleted
+#   ./git-cleanup -f         use "git branch -D" instead of -d
+#
+set -euo pipefail
+
+BASE=""
+FORCE=0
+USE_FZF=0
+DRY_RUN=0
+
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -i|--interactive) USE_FZF=1; shift ;;
+    -f|--force)       FORCE=1;   shift ;;
+    -n|--dry-run)     DRY_RUN=1; shift ;;
+    -b|--base)        BASE="${2:-}"; shift 2 ;;
+    -h|--help)        usage; exit 0 ;;
+    *) echo "unknown option: $1" >&2; usage; exit 1 ;;
+  esac
+done
+
+git rev-parse --git-dir >/dev/null 2>&1 || { echo "not inside a git repository" >&2; exit 1; }
+
+current=$(git rev-parse --abbrev-ref HEAD)
+
+# Pick a base branch if none was given.
+if [[ -z "${BASE}" ]]; then
+  for candidate in main master develop trunk; do
+    if git show-ref --verify --quiet "refs/heads/${candidate}"; then BASE="${candidate}"; break; fi
+  done
+  [[ -z "${BASE}" ]] && BASE="${current}"
+fi
+
+# Branches that are never offered for deletion.
+protected=(main master develop trunk "$BASE" "$current")
+
+branches=()
+while IFS= read -r branch; do
+  keep=1
+  for p in "${protected[@]}"; do
+    if [[ "$branch" == "$p" ]]; then keep=0; break; fi
+  done
+  if [[ $keep -eq 1 ]]; then branches+=("$branch"); fi
+done < <(git branch --merged "$BASE" --format='%(refname:short)')
+
+if [[ ${#branches[@]} -eq 0 ]]; then
+  echo "No branches merged into '$BASE' to clean up."
+  exit 0
+fi
+
+delete_flag="-d"
+[[ $FORCE -eq 1 ]] && delete_flag="-D"
+
+selected=()
+
+if [[ $USE_FZF -eq 1 ]]; then
+  command -v fzf >/dev/null 2>&1 || { echo "fzf is not installed" >&2; exit 1; }
+  mapfile -t selected < <(
+    printf '%s\n' "${branches[@]}" |
+      fzf --multi --reverse --height=60% \
+          --header="merged into $BASE | TAB select, ENTER delete, ESC cancel" \
+          --preview='git log --oneline --graph --color=always -20 {}' \
+          --preview-window=right:55% || true
+  )
+  [[ ${#selected[@]} -eq 0 ]] && { echo "Nothing selected."; exit 0; }
+else
+  echo "Branches merged into '$BASE':"
+  printf '  %s\n' "${branches[@]}"
+  echo
+  read -r -p "Delete all ${#branches[@]} of them? [y/N] " answer
+  [[ "$answer" =~ ^[Yy]$ ]] || { echo "Aborted."; exit 0; }
+  selected=("${branches[@]}")
+fi
+
+for branch in "${selected[@]}"; do
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "would delete: $branch"
+  else
+    git branch "$delete_flag" "$branch"
+  fi
+done

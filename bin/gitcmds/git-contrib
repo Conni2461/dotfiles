@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# git-contrib — commits, additions and deletions per contributor in a timeframe
+#
+# Usage: git-contrib <3months|6months|12months> [repo-path]
+# Examples:
+#   git-contrib 3months
+#   git-contrib 12months ~/projects/my-repo
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: $(basename "$0") <3months|6months|12months> [repo-path]" >&2
+  exit 1
+}
+
+[[ $# -ge 1 ]] || usage
+
+case "$1" in
+  3|3m|3months)            months=3 ;;
+  6|6m|6months)            months=6 ;;
+  12|12m|12months|1y|1year) months=12 ;;
+  *) usage ;;
+esac
+
+repo="${2:-.}"
+
+if ! git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Error: '$repo' is not a git repository" >&2
+  exit 1
+fi
+
+# %aN respects .mailmap, so people with several emails/names can be merged there.
+# Merge commits are skipped so their diffs aren't counted twice.
+git -C "$repo" log --no-merges --since="$months months ago" \
+    --pretty=format:'@@@%aN' --numstat |
+awk -F'\t' '
+  /^@@@/ { author = substr($0, 4); commits[author]++; next }
+  NF == 3 && $1 != "-" { add[author] += $1; del[author] += $2 }   # "-" = binary file
+  END {
+    for (a in commits)
+      printf "%s\t%d\t%d\t%d\n", a, commits[a], add[a] + 0, del[a] + 0
+  }' |
+sort -t$'\t' -k2,2nr -k3,3nr |
+awk -F'\t' -v months="$months" '
+  {
+    n++; name[n] = $1; c[n] = $2; a[n] = $3; d[n] = $4
+    if (length($1) > w) w = length($1)
+    tc += $2; ta += $3; td += $4
+  }
+  END {
+    if (n == 0) { print "No commits in the last " months " months."; exit }
+    if (w < 11) w = 11
+    fmt = "%-" w "s  %8s  %10s  %10s  %10s\n"
+    sep = ""; for (i = 0; i < w + 46; i++) sep = sep "-"
+
+    printf "Contributions in the last %d months\n\n", months
+    printf fmt, "Contributor", "Commits", "Additions", "Deletions", "Net"
+    print sep
+    for (i = 1; i <= n; i++)
+      printf fmt, name[i], c[i], "+" a[i], "-" d[i], a[i] - d[i]
+    print sep
+    printf fmt, "Total (" n ")", tc, "+" ta, "-" td, ta - td
+  }'

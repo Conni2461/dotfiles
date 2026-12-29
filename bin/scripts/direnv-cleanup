@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# vi: ft=sh noet
+#
+# Removes .direnv dirs (nix-direnv) and `result*` symlinks (nix build) under
+# $HOME whose nix GC roots are stale. A root is stale when nothing rewrote its
+# symlink for DAYS days, which means nobody rebuilt the env in that time.
+#
+# Usage: direnv-cleanup [-d DAYS] [-y]
+#   -d DAYS  staleness threshold (default 14)
+#   -y       delete them. Without -y the script only lists them.
+
+set -euo pipefail
+
+days=14
+apply=0
+while getopts "d:y" opt; do
+	case $opt in
+	d) days=$OPTARG ;;
+	y) apply=1 ;;
+	*) echo "usage: $0 [-d DAYS] [-y]" >&2; exit 1 ;;
+	esac
+done
+
+now=$(date +%s)
+declare -A newest # maps each path to delete to the newest mtime of its roots
+
+# nix build and nix-direnv register their roots as symlinks in gcroots/auto.
+# Reading it directly skips the /proc scan of `nix-store --gc --print-roots`.
+mapfile -t roots < <(find /nix/var/nix/gcroots/auto -lname "$HOME/*" -printf '%l\n')
+
+while read -r mtime root; do
+	case $root in
+	*/.direnv/*) target=${root%%/.direnv/*}/.direnv ;;
+	*/result | */result-*) target=$root ;;
+	*) continue ;;
+	esac
+	((mtime > ${newest[$target]:-0})) && newest[$target]=$mtime
+done < <(((${#roots[@]})) && stat -c '%Y %n' -- "${roots[@]}" 2>/dev/null)
+
+stale=()
+while IFS=$'\t' read -r mtime target; do
+	age=$(((now - mtime) / 86400))
+	((age >= days)) || break # the list is sorted oldest first, so all later entries are newer
+	printf '%5sd  %s\n' "$age" "$target"
+	stale+=("$target")
+done < <(for t in "${!newest[@]}"; do printf '%s\t%s\n' "${newest[$t]}" "$t"; done | sort -n)
+
+if ((${#stale[@]} == 0)); then
+	echo "Nothing older than ${days}d."
+elif ((apply)); then
+	rm -rf -- "${stale[@]}"
+	echo "Removed ${#stale[@]} paths. Run nix-collect-garbage to free the store paths."
+else
+	echo "Dry run: ${#stale[@]} paths older than ${days}d. Rerun with -y to delete."
+fi
