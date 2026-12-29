@@ -17,9 +17,6 @@ alias mv='mv -v'
 alias rm='rm -v'
 
 # System
-alias p='sudo pacman'
-alias pacaudit='pacaudit -v -c'
-yay() { if [[ "$1" = "" ]]; then command yay; else command yay --editmenu "$@"; fi }
 alias SS='sudo systemctl'
 
 # Dotfiles setup
@@ -45,7 +42,6 @@ alias sdn='sudo shutdown -h now'
 alias ccat='highlight --out-format=ansi --force'
 alias yt="youtube-dl --add-metadata -i -o '%(upload_date)s-%(title)s.%(ext)s'"
 alias yta="yt -x -f bestaudio/best"
-alias lsp='pacman -Qett --color=always | less'
 alias ffmpeg='ffmpeg -hide_banner'
 alias d="docker"
 alias dps="docker ps"
