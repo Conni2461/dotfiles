@@ -9,8 +9,6 @@ notify-send "Updating RSS feeds..."
 pgrep -x newsboat > /dev/null && exit
 
 echo 🔃 > ~/.config/newsboat/.update
-refbar
 newsboat -x reload
 rm -f ~/.config/newsboat/.update
-refbar
 notify-send "RSS feed update complete."
