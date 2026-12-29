@@ -1,6 +1,0 @@
-#!/bin/sh
-
-selection=$(find /usr/share/doc/arch-wiki/html/en -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | dmenu -i -l 20 -p 'Wiki page:' "$@")
-if [ "${selection}" != "" ]; then
-  surf "/usr/share/doc/arch-wiki/html/en/${selection}" > /dev/null 2>&1 &
-fi
