@@ -1,7 +1,0 @@
-#!/bin/sh
-
-# i3blocks newsboat module.
-# Displays number of unread news items and an loading icon if updating.
-# When clicked, brings up `newsboat`.
-
-cat ~/.config/newsboat/.update 2> /dev/null || listnews | wc -l | sed 's/^0$//g'

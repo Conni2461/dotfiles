@@ -1,9 +1,0 @@
-#!/bin/sh
-# Give a battery name (e.g. BAT0) as an argument.
-
-capacity=$(cat /sys/class/power_supply/"$1"/capacity) || exit
-status=$(cat /sys/class/power_supply/"$1"/status)
-
-[ "${capacity}" -lt 25 ] && warn="❗" || warn=" "
-
-printf "%s%s%s" "$(echo "${status}" | sed -e "s/,//;s/Discharging/🔋/;s/Not Charging/🛑/;s/Charging/🔌/;s/Unknown/♻️/;s/Full/⚡/;s/ 0*/ /g;s/ :/ /g")" "${warn}" "$(echo "${capacity}" | sed -e 's/$/%/')"

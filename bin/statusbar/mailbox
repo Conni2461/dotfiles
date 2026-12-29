@@ -1,3 +1,0 @@
-#!/bin/sh
-
-cat /tmp/imapsyncicon_"${USER}" 2> /dev/null || { du -a ~/.local/share/mail/*/INBOX/new/* 2> /dev/null | sed -n '$='; }
