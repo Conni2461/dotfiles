@@ -38,6 +38,7 @@ if [[ "$1" == "-l" ]]; then
   echo "${papers}"
   exit
 else
+  # shellcheck disable=SC2016
   selected=$(echo "${papers}" | sk -m --reverse --preview 'accessbib $(echo {} | cut -d':' -f 1) | fold -s -w 100')
 fi
 

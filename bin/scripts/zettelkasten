@@ -33,7 +33,7 @@ create() {
     exit 1
   fi
 
-  printf "# ${fn}\nTags:\n\n\n\n" > "${fn}.md"
+  printf "# %s\nTags:\n\n\n\n" "${fn}" > "${fn}.md"
 
   ${EDITOR} "${fn}.md"
   cd - > /dev/null || exit 1
@@ -41,8 +41,9 @@ create() {
 
 open() {
   cd "${dir}" > /dev/null || exit 1
+  # shellcheck disable=SC2016
   script='highlight --out-format=ansi --force $(echo {} | cut -d" " -f 1 | sed -e "s/$/.md/g")'
-  sel=$(head -n1 -q * | sed -e 's/# //g' | sk -m --reverse --preview "${script}" | cut -d' ' -f 1)
+  sel=$(head -n1 -q -- * | sed -e 's/# //g' | sk -m --reverse --preview "${script}" | cut -d' ' -f 1)
 
   [ "${sel}" = "" ] && exit 0
   ${EDITOR} "${sel}.md"
@@ -50,11 +51,11 @@ open() {
 }
 
 grepn() {
-  echo -n "Input search string: "
+  printf "Input search string: "
   read -r Search
 
   cd "${dir}" > /dev/null || exit 1
-  sel=$(grep -l "${Search}" * | fzf --preview "highlight --out-format=ansi --force {} | grep --color=always -z '${Search}'")
+  sel=$(grep -l -- "${Search}" * | fzf --preview "highlight --out-format=ansi --force {} | grep --color=always -z '${Search}'")
 
   [ "${sel}" = "" ] && exit 0
   ${EDITOR} "${sel}"
@@ -63,8 +64,9 @@ grepn() {
 
 delete() {
   cd "${dir}" > /dev/null || exit 1
+  # shellcheck disable=SC2016
   script='highlight --out-format=ansi --force $(echo {} | cut -d" " -f 1 | sed -e "s/$/.md/g")'
-  sel=$(head -n1 -q * | sed -e 's/# //g' | fzf --preview "${script}" | cut -d' ' -f 1)
+  sel=$(head -n1 -q -- * | sed -e 's/# //g' | fzf --preview "${script}" | cut -d' ' -f 1)
 
   [ "${sel}" = "" ] && exit 0
   rm "${sel}.md"
@@ -77,7 +79,7 @@ case "${option}" in
   -g | --grep) grepn ;;
   -d | --delete) delete ;;
   -h | --help) echo "${usage}" ;;
-  -v | --version) echo "Zettelkasten Version 0.1\nLicense: MIT" ;;
+  -v | --version) printf "Zettelkasten Version 0.1\nLicense: MIT\n" ;;
   "") echo "${usage}" ;;
   *) err "Not a valid option" ;;
 esac

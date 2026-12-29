@@ -1,6 +1,6 @@
 #!/bin/sh
 
-caller="$(ps -o comm= -p $(ps -o ppid= -p $$))"
+caller="$(ps -o comm= -p "${PPID}")"
 prompt="${1:-[${caller}]}"
 promptfg=#1d2021
 promptbg=#d79921

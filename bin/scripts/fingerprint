@@ -10,6 +10,6 @@ fi
 
 cd /etc/letsencrypt/live || exit
 for f in */; do
-  output=$(openssl x509 -fingerprint -noout -in ${f}/fullchain.pem)
+  output=$(openssl x509 -fingerprint -noout -in "${f}/fullchain.pem")
   echo "${f}: ${output}"
 done

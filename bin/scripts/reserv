@@ -8,6 +8,7 @@ fi
 pids="$(lsof -d DEL 2> /dev/null | awk '$8~/\/usr\/lib/ {printf $2" "}')"
 [ -z "${pids}" ] && exit 0
 
+# shellcheck disable=SC2086 # list of pids
 services="$(ps -o unit= ${pids} | sort -u)"
 [ -z "${services}" ] && exit 0
 
