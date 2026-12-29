@@ -1,7 +1,8 @@
 #!/bin/sh
 # Profile file. Runs on login
 
-export PATH=${PATH}:$(find ${HOME}/bin -mindepth 1 -maxdepth 1 -type d | grep -Ev 'external|shared' | tr '\n' ':' | sed 's/:*$//')
+PATH="${PATH}:$(find "${HOME}/bin" -mindepth 1 -maxdepth 1 -type d | grep -Ev 'external|shared' | tr '\n' ':' | sed 's/:*$//')"
+export PATH
 
 export EDITOR='nvim'
 export VISUAL='nvim'
@@ -16,13 +17,14 @@ export PAGER='less'
 
 # less/man colors
 export LESS=-R
-export LESS_TERMCAP_mb="$(printf '%b' '[1;31m')"
-export LESS_TERMCAP_md="$(printf '%b' '[1;36m')"
-export LESS_TERMCAP_me="$(printf '%b' '[0m')"
-export LESS_TERMCAP_so="$(printf '%b' '[01;44;33m')"
-export LESS_TERMCAP_se="$(printf '%b' '[0m')"
-export LESS_TERMCAP_us="$(printf '%b' '[1;32m')"
-export LESS_TERMCAP_ue="$(printf '%b' '[0m')"
+LESS_TERMCAP_mb="$(printf '%b' '[1;31m')"
+LESS_TERMCAP_md="$(printf '%b' '[1;36m')"
+LESS_TERMCAP_me="$(printf '%b' '[0m')"
+LESS_TERMCAP_so="$(printf '%b' '[01;44;33m')"
+LESS_TERMCAP_se="$(printf '%b' '[0m')"
+LESS_TERMCAP_us="$(printf '%b' '[1;32m')"
+LESS_TERMCAP_ue="$(printf '%b' '[0m')"
+export LESS_TERMCAP_mb LESS_TERMCAP_md LESS_TERMCAP_me LESS_TERMCAP_so LESS_TERMCAP_se LESS_TERMCAP_us LESS_TERMCAP_ue
 
 # Disable Less hist
 export LESSHISTFILE=-
@@ -65,12 +67,14 @@ export CALIBRE_USE_DARK_PALETTE=1
 export _JAVA_AWT_WM_NONREPARENTING=1
 
 # Bash specific stuff
-if echo ${SHELL} | grep 'bash' >/dev/null; then
+if echo "${SHELL}" | grep 'bash' >/dev/null; then
 	export HISTCONTROL=ignoreboth:erasedups
+	# shellcheck source=/dev/null
 	if [ -f ~/.bashrc ]; then . ~/.bashrc; fi
 fi
 
 # ZSH specific stuff
 if echo "${SHELL}" | grep 'zsh' >/dev/null; then
+	# shellcheck source=/dev/null
 	if [ -f ~/.zshrc ]; then . ~/.zshrc; fi
 fi

@@ -19,7 +19,7 @@ alias rm='rm -v'
 # System
 alias p='sudo pacman'
 alias pacaudit='pacaudit -v -c'
-yay() { if [[ "$1" = "" ]]; then command yay; else command yay --editmenu $*; fi }
+yay() { if [[ "$1" = "" ]]; then command yay; else command yay --editmenu "$@"; fi }
 alias SS='sudo systemctl'
 alias startx='startx ~/.xinitrc'
 
