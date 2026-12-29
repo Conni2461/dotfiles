@@ -9,4 +9,5 @@ case "$2" in
   *) exit 1 ;;
 esac
 
-read -p "Press key to continue..." tmp
+printf "Press key to continue..."
+read -r _

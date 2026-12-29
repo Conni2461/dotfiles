@@ -6,8 +6,8 @@
 # Runs scripts based on extention or shebang
 
 pause() {
-  echo
-  read -p "Press key to continue..." tmp
+  printf "\nPress key to continue..."
+  read -r _
 }
 
 make_build() {
