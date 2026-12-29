@@ -17,11 +17,11 @@ while out=$(
   sha="${sha%% *}"
   [[ -z "${sha}" ]] && continue
   if [[ "${k}" == 'ctrl-d' ]]; then
-    git diff ${sha}
+    git diff "${sha}"
   elif [[ "${k}" == 'ctrl-b' ]]; then
-    git stash branch "stash-${sha}" ${sha}
+    git stash branch "stash-${sha}" "${sha}"
     break
   else
-    git stash show -p ${sha}
+    git stash show -p "${sha}"
   fi
 done

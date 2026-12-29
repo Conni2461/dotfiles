@@ -72,6 +72,7 @@ main() {
     add) entries=$(status | grep -v '^. ') ;;
     worktree) entries=$(status | grep -v -e '^. ' -e '^??' -e '^U' -e '^.U' -e '^AA' -e '^DD') ;;
     index) entries=$(status | grep -v -e '^ ' -e '^??') ;;
+    *) ;;
   esac
   [ -z "${entries}" ] && exit
 
