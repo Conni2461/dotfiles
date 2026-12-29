@@ -15,6 +15,7 @@ case ${hour} in
   10) word="ten" ;;
   11) word="eleven" ;;
   12) word="twelve" ;;
+  *) ;;
 esac
 
 if [ "${minutes}" -lt 30 ]; then
