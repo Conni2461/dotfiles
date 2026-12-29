@@ -17,7 +17,7 @@
 
 ## Introduction
 
-The current dotfiles refer to a system with [dwm](https://github.com/conni2461/dwm) and [st](https://github.com/conni2461/st). The remaining i3 configurations have been removed and are only accessible via the hash <code><a href="https://github.com/Conni2461/dotfiles/tree/a5978268a8b37fce1549b6658446bee8372d7442">a597826</a></code>.
+The current dotfiles refer to a system with [Hyprland](https://hypr.land) and [foot](https://codeberg.org/dnkl/foot). The remaining i3 configurations have been removed and are only accessible via the hash <code><a href="https://github.com/Conni2461/dotfiles/tree/a5978268a8b37fce1549b6658446bee8372d7442">a597826</a></code>.
 
 ## Table of Contents
 
